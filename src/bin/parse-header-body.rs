@@ -1,11 +1,10 @@
 use axum::{
     http::{HeaderMap},
-    extract::{Json},
+    Json,
     Router,
     routing::post,
 };
 use serde::{Deserialize, Serialize};
-use headers::Header;
 use tracing_subscriber::{layer::SubscriberExt, util::SubscriberInitExt};
 
 
@@ -19,7 +18,7 @@ async fn main() {
     tracing::debug!("listening on {}", listener.local_addr().unwrap());
     axum::serve(listener, app).await.unwrap();
 }
-#[derive(Deserialize, Serialize)]
+#[derive(Deserialize, Serialize, Debug)]
 struct Payload {
     foo: String,
 }
@@ -28,6 +27,6 @@ async fn handler(headers: HeaderMap, Json(json_body): Json<Payload>) -> String {
         .get("user-agent")
         .and_then(|v| v.to_str().ok())
         .unwrap_or("Unknown");
-
-    format!("User-Agent: {}", user_agent)
+    tracing::info!("json body: {:?}", json_body);
+    format!("User-Agent: {}, json body: {:?}", user_agent, json_body)
 }
